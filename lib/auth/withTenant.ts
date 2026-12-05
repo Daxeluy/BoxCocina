@@ -1,4 +1,7 @@
-import { verifyJwt, JwtVerificationError } from '@/lib/auth/jwt';
+import { JwtVerificationError, verifyJwt } from '@/lib/auth/jwt';
+import { withTenantTx } from '@/lib/db/postgres';
+
+export { withTenantTx };
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -15,21 +18,13 @@ export function getBearerToken(request: Request): string | null {
 
 export async function withTenant(request: Request): Promise<string> {
   const token = getBearerToken(request);
-
-  if (!token) {
-    throw new UnauthorizedError();
-  }
-
+  if (!token) throw new UnauthorizedError();
   try {
     const claims = await verifyJwt(token);
-    if (claims.purpose !== 'access' || !claims.tenant_id) {
-      throw new UnauthorizedError();
-    }
+    if (claims.purpose !== 'access' || !claims.tenant_id) throw new UnauthorizedError();
     return claims.tenant_id;
   } catch (error) {
-    if (error instanceof JwtVerificationError) {
-      throw new UnauthorizedError();
-    }
+    if (error instanceof JwtVerificationError) throw new UnauthorizedError();
     throw error;
   }
 }
