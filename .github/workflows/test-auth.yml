@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://postgres.vebbhutdgncyjdmaffhb:dxVFImKs4RGRBMUX@aws-0-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+      DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
       BASE_URL: http://localhost:3000
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Start Next.js
         run: npm run dev &
         env:
-          DATABASE_URL: postgresql://postgres.vebbhutdgncyjdmaffhb:dxVFImKs4RGRBMUX@aws-0-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+          DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
 
       - name: Wait for Next.js
         run: |
