@@ -1,4 +1,4 @@
-﻿name: Auth Tests
+name: Auth Tests
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
       BASE_URL: http://localhost:3000
 
     steps:
@@ -29,17 +29,13 @@ jobs:
       - name: Install psql client
         run: sudo apt-get install -y postgresql-client
 
-      - name: Test DB connectivity
-        run: |
-          psql "$DATABASE_URL" -c "SELECT current_user, version();" || echo "DB connection failed"
-
       - name: Copy env
         run: cp .env.local.example .env.local || true
 
       - name: Start Next.js
         run: npm run dev &
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
 
       - name: Wait for Next.js
         run: |
