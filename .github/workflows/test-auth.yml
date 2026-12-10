@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       BASE_URL: http://localhost:3000
 
     steps:
@@ -20,28 +20,38 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Install psql client
+      - name: Install PostgreSQL client
         run: sudo apt-get install -y postgresql-client
+
+      - name: Configure psql quiet mode
+        run: |
+          echo '\set QUIET on' > "$RUNNER_TEMP/psqlrc"
+          echo "PSQLRC=$RUNNER_TEMP/psqlrc" >> "$GITHUB_ENV"
+
+      - name: Test DB connectivity
+        run: psql "$DATABASE_URL" -t -A -c "SELECT current_user;"
 
       - name: Copy env
         run: cp .env.local.example .env.local || true
 
       - name: Start Next.js
         run: npm run dev &
-        env:
-          DATABASE_URL: postgresql://postgres:dxVFImKs4RGRBMUX@db.vebbhutdgncyjdmaffhb.supabase.co:5432/postgres
 
       - name: Wait for Next.js
         run: |
           for i in $(seq 1 30); do
-            curl -sf http://localhost:3000 && break || sleep 2
+            if curl -sf http://localhost:3000; then
+              exit 0
+            fi
+            sleep 2
           done
+          echo "Next.js did not become available at http://localhost:3000" >&2
+          exit 1
 
       - name: Run auth tests
         run: bash tests/test_auth.sh
